@@ -1,37 +1,86 @@
 # Báo cáo Lab 1 & Lab 2 – NLP
 
-## Thông tin
-- Lường Duy Thái_22001284
+##  Thông tin
+- Sinh viên: Lường Duy Thái
 - Môn học: Xử lý ngôn ngữ tự nhiên (NLP)
-- Ngày: 16/9/2025
+- Ngày: 16/09/2025
 
 ---
 
-## Lab 1: Text Tokenization
+##  Lab 1: Text Tokenization
 
-###  Mục tiêu
-- Hiểu và cài đặt bước tiền xử lý cơ bản: **Tokenization**.
-- Xây dựng 2 tokenizer:
-  - **SimpleTokenizer**: dựa vào tách khoảng trắng và dấu câu.
-  - **RegexTokenizer**: sử dụng regex để tách từ và ký tự đặc biệt.
-
-### Cách triển khai
+###  Mô tả công việc
+- Xây dựng bước tiền xử lý văn bản cơ bản: **tokenization**.
 - Tạo interface `Tokenizer` trong `src/core/interfaces.py`.
-- Cài đặt:
-  - `src/preprocessing/simple_tokenizer.py`
-  - `src/preprocessing/regex_tokenizer.py`
-- Viết `main.py` để test.
+- Cài đặt 2 tokenizer:
+  - **SimpleTokenizer** (`src/preprocessing/simple_tokenizer.py`):  
+    - Chuyển text về lowercase.  
+    - Tách token dựa trên khoảng trắng.  
+    - Xử lý dấu câu (`. , ? !`) bằng regex để giữ lại như token riêng.  
+  - **RegexTokenizer** (`src/preprocessing/regex_tokenizer.py`):  
+    - Sử dụng regex `\w+|[^\w\s]` để tách từ và ký tự đặc biệt.  
+    - Mạnh mẽ hơn khi xử lý nhiều trường hợp phức tạp.  
+
+### Kết quả chạy code
+Với câu test:
+
+"Hello, world! This is a test."
+
+
+- **SimpleTokenizer**:
+
+['hello', ',', 'world', '!', 'this', 'is', 'a', 'test', '.']
+
+
+- **RegexTokenizer**:
+
+['hello', ',', 'world', '!', 'this', 'is', 'a', 'test', '.']
+
+
+---
+
+Với câu:
+
+"NLP is fascinating... isn't it?"
+
+
+- **SimpleTokenizer**:
+
+['nlp', 'is', 'fascinating', '.', '.', '.', "isn't", 'it', '?']
+
+
+- **RegexTokenizer**:
+
+['nlp', 'is', 'fascinating', '.', '.', '.', 'isn', "'", 't', 'it', '?']
+
+
+###  Giải thích kết quả
+- `SimpleTokenizer` giữ nguyên `"isn't"` thành một token duy nhất.  
+- `RegexTokenizer` tách `"isn't"` thành `["isn", "'", "t"]`.  
+- RegexTokenizer phù hợp hơn khi cần tách chi tiết ký tự đặc biệt, nhưng có thể làm mất ý nghĩa ngữ pháp.  
+
+---
 
 ##  Lab 2: Count Vectorization
 
-###  Mục tiêu
-- Biểu diễn văn bản dưới dạng vector số (**Bag-of-Words**).
-- Cài đặt `CountVectorizer` với giao diện chuẩn:
-  - `fit()`: học từ vựng từ corpus.
-  - `transform()`: biến đổi văn bản thành ma trận đếm.
-  - `fit_transform()`: kết hợp cả hai.
-
-###  Cách triển khai
+### Mô tả công việc
 - Bổ sung interface `Vectorizer` trong `src/core/interfaces.py`.
-- Tạo `src/representations/count_vectorizer.py`.
-- Viết file test `test/lab2_test.py`.
+- Cài đặt `CountVectorizer` trong `src/representations/count_vectorizer.py`:
+  - `fit(corpus)`: học từ vựng (vocabulary).  
+  - `transform(documents)`: biến mỗi văn bản thành vector đếm.  
+  - `fit_transform(corpus)`: kết hợp cả hai.  
+- Sử dụng **RegexTokenizer** làm bộ tách từ.  
+
+###  Kết quả chạy code
+Corpus mẫu:
+```python
+corpus = [
+    "I love NLP.",
+    "I love programming.",  
+    "NLP is a subfield of AI."
+]
+
+### output
+[0, 1, 0, 1, 1, 0, 0, 0]
+[0, 1, 0, 1, 0, 0, 1, 0]
+[1, 0, 1, 0, 1, 1, 0, 1]
